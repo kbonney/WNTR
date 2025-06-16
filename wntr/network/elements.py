@@ -2264,6 +2264,8 @@ class TimeSeries(object):
     category : string, optional
         A category, description, or other name that is useful to the user 
         (default = None).
+    name : string, optional
+        A name for the time series (default = None).
         
     Raises
     ------
@@ -2271,7 +2273,7 @@ class TimeSeries(object):
         If `base` or `pattern` are invalid types
     
     """
-    def __init__(self, model, base, pattern_name=None, category=None):
+    def __init__(self, model, base, pattern_name=None, category=None, name=None):
         if not isinstance(base, (int, float, complex)):
             raise ValueError('TimeSeries->base must be a number')
         if isinstance(model, Registry):
@@ -2282,6 +2284,7 @@ class TimeSeries(object):
         if base is None: base = 0.0
         self._base = base
         self._category = category
+        self._name = name
         
     def __nonzero__(self):
         return self._base
@@ -2291,8 +2294,9 @@ class TimeSeries(object):
         return repr(self)
 
     def __repr__(self):
-        fmt = "<TimeSeries: base_value={}, pattern_name={}, category='{}'>"
-        return fmt.format(self._base, 
+        fmt = "<TimeSeries: name='{}', base_value={}, pattern_name={}, category='{}'>"
+        return fmt.format(self._name,
+                          self._base, 
                           (repr(self._pattern) if self.pattern else None),
                           str(self._category))
     
@@ -2300,6 +2304,7 @@ class TimeSeries(object):
         if type(self) == type(other) and \
            self.pattern == other.pattern and \
            self.category == other.category and \
+           self.name == other.name and \
            abs(self._base - other._base)<1e-9 :
             return True
         return False
@@ -2343,6 +2348,14 @@ class TimeSeries(object):
     def category(self, category):
         self._category = category
 
+    @property
+    def name(self):
+        """Returns the name of the time series."""
+        return self._name
+    @name.setter
+    def name(self, name):
+        self._name = name
+
     def at(self, time):
         """
         Returns the value at a specific time.
@@ -2359,16 +2372,10 @@ class TimeSeries(object):
     def to_dict(self):
         """Dictionary representation of the time series"""
         d = dict(base_val=self._base)
-        # if isinstance(self._pattern, six.string_types):
         d['pattern_name'] = self.pattern_name
-        # if self._category:
         d['category'] = self.category
+        d['name'] = self.name
         return d
-    
-#    def tostring(self):
-#        """String representation of the time series"""
-#        fmt = ' {:12.6g}   {:20s}   {:14s}\n'
-#        return fmt.format(self._base, self._pattern, self._category)
     
 
 class Demands(MutableSequence):

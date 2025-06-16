@@ -138,7 +138,7 @@ class TestElements(unittest.TestCase):
 
         # test constructor and setters, getters
         tvv1 = elements.TimeSeries(wn.patterns, base1, None, None)
-        tvv2 = elements.TimeSeries(wn.patterns, base1, "oops", "tvv2")
+        tvv2 = elements.TimeSeries(wn.patterns, base1, "oops", "tvv2", "test_name")
         self.assertRaises(ValueError, elements.TimeSeries, *("A", None, None))
         self.assertRaises(ValueError, elements.TimeSeries, *(1.0, "A", None))
         self.assertEqual(tvv1._base, base1)
@@ -146,12 +146,15 @@ class TestElements(unittest.TestCase):
         self.assertEqual(tvv1.pattern_name, None)
         self.assertEqual(tvv1.pattern, None)
         self.assertEqual(tvv1.category, None)
+        self.assertEqual(tvv1.name, None)
         tvv1.base_value = 3.0
         self.assertEqual(tvv1.base_value, 3.0)
         tvv1.pattern_name = "binary"
         self.assertEqual(tvv1.pattern_name, "binary")
         tvv1.category = "binary"
         self.assertEqual(tvv1.category, "binary")
+        tvv1.name = "new_name"
+        self.assertEqual(tvv1.name, "new_name")
 
         # Test getitem
         # print(tvv1)
@@ -182,17 +185,12 @@ class TestElements(unittest.TestCase):
         self.assertEqual(demand1, demand2)
         self.assertEqual(demand1.base_value, 1.35)
 
-    #    expected_values1 = np.array([1.35, 1.62, 1.35, 1.35, 1.62])
-    #    demand_values1 = demand2.get_values(0, 40, 10)
-    #    self.assertTrue(np.all(np.abs(expected_values1-demand_values1)<1.0e-10))
-    #    expected_values1 = np.array([1.35, 1.35, 1.62, 1.62, 1.35, 1.35, 1.35, 1.35, 1.62])
-    #    demand_values1 = demand2.get_values(0, 40, 5)
-    #    self.assertTrue(np.all(np.abs(expected_values1-demand_values1)<1.0e-10))
-    #
-    #    source1 = elements.Source('source1', 'NODE-1131', 'CONCEN', 1000.0, pattern5)
-    #    source2 = elements.Source('source1', 'NODE-1131', 'CONCEN', 1000.0, pattern5)
-    #    self.assertEqual(source1, source2)
-    #    self.assertEqual(source1.strength_timeseries.base_value, 1000.0)
+        # Test name comparison
+        named1 = elements.TimeSeries(wn.patterns, 1.0, None, None, "test")
+        named2 = elements.TimeSeries(wn.patterns, 1.0, None, None, "test")
+        named3 = elements.TimeSeries(wn.patterns, 1.0, None, None, "different")
+        self.assertEqual(named1, named2)
+        self.assertNotEqual(named1, named3)
 
     def test_Demands(self):
         wn = wntr.network.WaterNetworkModel()
