@@ -642,7 +642,10 @@ class leak_constraint(Definition):
 
             if node.leak_status and not node._is_isolated:
                 leak_rate = m.leak_rate[node_name]
-                h = m.head[node_name]
+                if isinstance(node, wntr.network.Junction):
+                    h = m.head[node_name]
+                else: # Tanks Case
+                    h = m.source_head[node_name]
 
                 elev = m.elevation[node_name]
                 delta = m.leak_delta
