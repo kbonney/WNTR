@@ -54,6 +54,42 @@ class TestLeakResults(unittest.TestCase):
                     * math.sqrt(2 * 9.81 * results.node["pressure"].loc[t, "leak1"]),
                 )
 
+    def test_tank_leak_demand(self):
+        # https://github.com/USEPA/WNTR/issues/439
+        inp_file = join(test_datadir, "leaks.inp")
+        wn = self.wntr.network.WaterNetworkModel(inp_file)
+        tank1 = wn.get_node("tank1")
+        tank1.add_leak(wn, area=math.pi / 4.0 * 0.01 ** 2, discharge_coeff=0.75)
+        active_control_action = self.wntr.network.ControlAction(
+            tank1, "leak_status", True
+        )
+        inactive_control_action = self.wntr.network.ControlAction(
+            tank1, "leak_status", False
+        )
+        control = self.wntr.network.controls.Control._time_control(
+            wn, 4 * 3600, "SIM_TIME", False, active_control_action
+        )
+        wn.add_control("control1", control)
+        control = self.wntr.network.controls.Control._time_control(
+            wn, 8 * 3600, "SIM_TIME", False, inactive_control_action
+        )
+        wn.add_control("control2", control)
+        sim = self.wntr.sim.WNTRSimulator(wn)
+        results = sim.run_sim()
+
+        for t in results.node["leak_demand"].index:
+            if t < 4 * 3600 or t >= 8 * 3600:
+                self.assertAlmostEqual(results.node["leak_demand"].at[t, "tank1"], 0.0)
+            else:
+                self.assertAlmostEqual(
+                    results.node["leak_demand"].at[t, "tank1"],
+                    0.75
+                    * math.pi
+                    / 4.0
+                    * 0.01 ** 2.0
+                    * math.sqrt(2 * 9.81 * results.node["pressure"].loc[t, "tank1"]),
+                )
+
     def test_leak_against_epanet(self):
         inp_file = join(test_datadir, "leaks.inp")
         wn = self.wntr.network.WaterNetworkModel(inp_file)
